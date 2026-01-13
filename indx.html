@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Downloader - RapidAPI Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #ff0000; --secondary: #007bff; --success: #28a745; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .card { background: white; width: 100%; max-width: 450px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+        h2 { color: var(--primary); margin-bottom: 20px; font-size: 26px; }
+        .input-group { margin-bottom: 20px; }
+        input { width: 100%; padding: 15px; border: 2px solid #eee; border-radius: 10px; outline: none; box-sizing: border-box; font-size: 16px; transition: 0.3s; }
+        input:focus { border-color: var(--primary); }
+        .btn-container { display: flex; gap: 10px; }
+        button { flex: 1; padding: 15px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; color: white; font-size: 15px; transition: 0.3s; }
+        .btn-mp4 { background: var(--primary); }
+        .btn-mp3 { background: var(--secondary); }
+        button:active { transform: scale(0.95); }
+        #loader { display: none; margin-top: 20px; color: #555; }
+        #result { display: none; margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee; }
+        .download-link { display: block; background: var(--success); color: white; text-decoration: none; padding: 15px; border-radius: 10px; font-weight: bold; margin-top: 10px; animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2><i class="fab fa-youtube"></i> Pro Downloader</h2>
+    <div class="input-group">
+        <input type="text" id="videoUrl" placeholder="Paste YouTube link here...">
+    </div>
+    
+    <div class="btn-container">
+        <button class="btn-mp4" onclick="startDownload('mp4')"><i class="fas fa-video"></i> MP4 Video</button>
+        <button class="btn-mp3" onclick="startDownload('mp3')"><i class="fas fa-music"></i> MP3 Audio</button>
+    </div>
+
+    <div id="loader">
+        <i class="fas fa-circle-notch fa-spin fa-2x"></i>
+        <p>සබැඳිය සකසමින් පවතී...<br><small>මෙයට තත්පර කිහිපයක් ගතවිය හැක</small></p>
+    </div>
+
+    <div id="result">
+        <p id="res-title" style="font-weight: bold; color: #333;"></p>
+        <a id="finalLink" href="#" class="download-link" target="_blank"><i class="fas fa-download"></i> Download Now</a>
+    </div>
+</div>
+
+<script>
+    async function startDownload(format) {
+        const url = document.getElementById('videoUrl').value.trim();
+        const loader = document.getElementById('loader');
+        const result = document.getElementById('result');
+        const finalLink = document.getElementById('finalLink');
+        const resTitle = document.getElementById('res-title');
+
+        if (!url || !url.includes("youtu")) {
+            alert("කරුණාකර නිවැරදි YouTube ලින්ක් එකක් ඇතුළත් කරන්න!");
+            return;
+        }
+
+        loader.style.display = 'block';
+        result.style.display = 'none';
+
+        // RapidAPI විස්තර
+        const apiKey = "bc98d5efd1msh9568cc76df1a18fp1a7e90jsnf632bef6dec7";
+        const apiHost = "youtube-info-download-api.p.rapidapi.com";
+        
+        // පරාමිතීන් සකස් කිරීම
+        const apiUrl = `https://${apiHost}/ajax/download.php?format=${format}&url=${encodeURIComponent(url)}&audio_quality=128`;
+
+        const options = {
+            method: 'GET',
+            headers: {
+                'x-rapidapi-key': apiKey,
+                'x-rapidapi-host': apiHost
+            }
+        };
+
+        try {
+            // CORS ගැටලුව මඟහරවා ගැනීමට කෙලින්ම Fetch කරනවා
+            const response = await fetch(apiUrl, options);
+            const data = await response.json();
+
+            // API එකෙන් සාර්ථක ප්‍රතිචාරයක් ලැබුනහොත්
+            if (data && data.url) {
+                resTitle.innerText = (format === 'mp3' ? "Audio File Ready!" : "Video File Ready!");
+                finalLink.href = data.url;
+                
+                loader.style.display = 'none';
+                result.style.display = 'block';
+            } else {
+                throw new Error("API Response Error");
+            }
+
+        } catch (error) {
+            console.error(error);
+            loader.style.display = 'none';
+            alert("දෝෂයකි: වීඩියෝව සකස් කිරීමට නොහැකි විය. API Limit එක අවසන් වී තිබිය හැක හෝ ලින්ක් එක වැරදිය.");
+        }
+    }
+</script>
+
+</body>
+</html>
+
